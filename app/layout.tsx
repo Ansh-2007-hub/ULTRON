@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ULTRON Orb UI",
-  description: "An Iron Man-inspired holographic orb built with Three.js and Next.js",
+  title: "ULTRON by Ansh",
+  description: "ULTRON — A holographic orb AI interface with voice commands and hand tracking",
 };
 
 export const viewport: Viewport = {

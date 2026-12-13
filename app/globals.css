@@ -161,6 +161,8 @@ body {
   opacity: 0.7;
   text-shadow: 0 0 10px rgba(255, 170, 48, 0.8);
   pointer-events: none;
+  z-index: 25;
+  transition: text-shadow 1.5s ease;
 }
 
 .hud-title::after {
@@ -172,11 +174,94 @@ body {
   background: linear-gradient(to right, rgba(255, 170, 48, 0.8), transparent);
 }
 
+.hud-title.jarvis {
+  text-shadow: 0 0 10px rgba(51, 170, 255, 0.8), 0 0 20px rgba(51, 170, 255, 0.4);
+}
+
+.hud-title.jarvis::after {
+  background: linear-gradient(to right, rgba(51, 170, 255, 0.8), transparent);
+}
+
 .hud-error {
   font-size: 11px;
   letter-spacing: 0.15em;
   color: #ff5533;
   text-shadow: 0 0 8px rgba(255, 60, 30, 0.7);
+}
+
+/* ─── Speech bubble (what Ultron says) ─── */
+.hud-speech-bubble {
+  top: 52px;
+  left: 24px;
+  max-width: 320px;
+  padding: 10px 16px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  color: #ffcc66;
+  background: rgba(20, 10, 0, 0.85);
+  border: 1px solid rgba(255, 170, 48, 0.4);
+  border-radius: 6px;
+  text-shadow: 0 0 8px rgba(255, 170, 48, 0.7);
+  box-shadow: 0 0 20px rgba(255, 140, 20, 0.15);
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.4s ease;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+.speech-icon {
+  font-size: 16px;
+}
+
+/* ─── Transcript display (what mic hears) ─── */
+.hud-transcript {
+  bottom: 80px;
+  left: 24px;
+  max-width: 320px;
+  padding: 8px 14px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #ffaa30;
+  background: rgba(10, 5, 0, 0.7);
+  border: 1px dashed rgba(255, 170, 48, 0.3);
+  border-radius: 4px;
+  text-shadow: 0 0 6px rgba(255, 170, 48, 0.5);
+  animation: fadeIn 0.3s ease;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+/* ─── Mic button active state ─── */
+.mic-btn.active {
+  background: rgba(180, 30, 30, 0.5);
+  border-color: #ff4444;
+  color: #ff6666;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.mic-btn.ready {
+  background: rgba(30, 120, 30, 0.5);
+  border-color: #66ff66;
+  color: #66ff66;
+  animation: pulseGreen 1.2s ease-in-out infinite;
+}
+
+@keyframes pulseGreen {
+  0%, 100% { box-shadow: 0 0 12px rgba(30, 255, 30, 0.3); }
+  50% { box-shadow: 0 0 24px rgba(30, 255, 30, 0.7); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(255, 60, 30, 0.3); }
+  50% { box-shadow: 0 0 24px rgba(255, 60, 30, 0.7); }
 }
 
 /* ——— Camera preview panel ——— */
@@ -226,6 +311,56 @@ body {
   color: #ffcc66;
   background: rgba(10, 5, 0, 0.65);
   text-shadow: 0 0 6px rgba(255, 170, 48, 0.8);
+}
+
+/* Flash overlay for dramatic color transitions */
+.flash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  animation: flashBurst 1.5s ease-out forwards;
+}
+
+@keyframes flashBurst {
+  0% { opacity: 1; }
+  15% { opacity: 0.95; }
+  30% { opacity: 0.6; }
+  50% { opacity: 0.3; }
+  100% { opacity: 0; }
+}
+
+/* Title switch animation */
+.hud-title.switching {
+  animation: titleSwitch 0.8s ease-out;
+}
+
+/* Scanline glitch during switch */
+.flash-overlay.scanlines::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255, 255, 255, 0.03) 2px,
+    rgba(255, 255, 255, 0.03) 4px
+  );
+  animation: scanlineScroll 0.3s linear infinite;
+}
+
+@keyframes scanlineScroll {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(4px); }
+}
+
+@keyframes titleSwitch {
+  0% { transform: scale(1); opacity: 0.7; }
+  15% { transform: scale(1.15); opacity: 1; }
+  40% { transform: scale(0.9); opacity: 0.4; }
+  70% { transform: scale(1.05); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 0.7; }
 }
 
 @media (max-width: 600px) {
