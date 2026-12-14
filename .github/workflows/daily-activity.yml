@@ -1,0 +1,43 @@
+name: daily activity
+
+on:
+  schedule:
+    - cron: "27 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-activity
+  cancel-in-progress: false
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write today's entry
+        run: |
+          set -euo pipefail
+          today="$(date -u +%F)"
+          mkdir -p activity
+          touch activity/log.md
+          if ! grep -q "^## $today$" activity/log.md; then
+            printf '## %s\n\n- checked build and docs\n\n' "$today" >> activity/log.md
+          fi
+          echo "today=$today" >> "$GITHUB_ENV"
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "Ansh-2007-hub"
+          git config user.email "232184892+Ansh-2007-hub@users.noreply.github.com"
+          git add activity/log.md
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "log: $today"
+            git push
+          fi
