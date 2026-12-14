@@ -1,139 +1,123 @@
-# ULTRON
+<div align="center">
+  <img src="docs/banner.svg" alt="ULTRON banner" width="100%" />
+</div>
 
-A holographic orb interface with a voice assistant inside it. Talk to it. Wave your hand at the webcam and it spins. Say "switch to Jarvis" and the whole UI turns blue.
+<h1 align="center">ULTRON</h1>
 
-![ULTRON orb](docs/screenshot.png)
+<p align="center"><b>A holographic orb with a voice assistant inside. Talk to it. Wave at it. It moves.</b></p>
 
-**Live idea in one line:** a browser-only Ultron/Jarvis HUD — no server, no API keys, no install beyond `npm install`.
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=20232A" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/three.js-WebGL-000000?logo=threedotjs&logoColor=white" alt="three.js" />
+  <img src="https://img.shields.io/badge/MediaPipe-HandLandmarker-0097A7" alt="MediaPipe" />
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#controls">Controls</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#how-it-works">How it works</a>
+</p>
 
 ---
 
-## What this project is
+<p align="center"><img src="docs/screenshot.png" alt="ULTRON orb interface" width="90%" /></p>
 
-This repo is the **interface** part of ULTRON: a full-screen 3D orb, a HUD overlay, a voice loop with speech recognition and speech synthesis, and webcam hand tracking that drives the camera.
+A browser-only Ultron / Jarvis HUD. No server, no API keys, no install beyond `npm install`. Two personas share one engine and one orb.
 
-Two personas share one engine:
+| Persona | Colour | Attitude |
+|---|---|---|
+| **ULTRON** | Amber / orange | Short, sharp, cold |
+| **JARVIS** | Blue | Formal, polite |
 
-| Persona | Colour | Voice | Attitude |
-| --- | --- | --- | --- |
-| **ULTRON** | Amber / orange | Low pitch, slow rate | Short, sharp, cold |
-| **JARVIS** | Blue | Low pitch, slow rate | Formal, polite |
+Say "switch to Jarvis" and the orb, HUD and reply set change colour with a flash.
 
-Switching persona changes the orb's colour scheme, the HUD text and the reply set, with a colour flash over the screen.
+## At a glance
+
+| | |
+|---|---|
+| **Type** | Browser interface, no backend |
+| **3D** | Three.js with bloom and a custom chromatic-aberration shader |
+| **Voice** | Web Speech API in and out |
+| **Input** | Mouse, keyboard, webcam hand tracking |
 
 ## Features
 
 **Visuals**
-- 3D orb built from layered wireframe shells, a spiral inner core, hexagonal nodes, orbiting debris, dust particles and scan rings.
+
+- Orb from layered wireframe shells, a spiral inner core, hexagonal nodes, orbiting debris, dust and scan rings.
 - Floating code-text sprites on the outer sphere and in the core.
-- Post-processing: bloom, plus a custom chromatic-aberration and colour-grade shader with a subtle flicker.
-- Film grain, scanlines and vignette overlays for the HUD look.
-- Performance presets tuned for low-end CPUs and integrated GPUs (half-resolution bloom, 1× pixel ratio, reduced segment counts).
+- Bloom, chromatic aberration, colour grade, subtle flicker, film grain, scanlines and vignette.
+- Performance presets tuned for low-end CPUs and integrated GPUs.
 
 **Voice**
+
 - Continuous speech recognition with auto-restart, so you do not press the mic for every sentence.
-- Robotic text-to-speech replies; the persona sets the pitch and rate.
-- Pattern-based conversation: greetings, "what is your name", "who made you", "what do you want", and more.
-- Search by voice: say "search for …", "look up …", "what is …" or just a topic. It repeats the query and waits for a yes/no before it opens a Google results tab, because browsers block pop-ups that do not come from a click.
-- Voice can also turn hand gestures on or off and switch persona.
+- Robotic text-to-speech; the persona sets pitch and rate.
+- Pattern-based conversation: greetings, "what is your name", "who made you", "what do you want".
+- Voice search: "search for …" repeats the query and waits for a yes before it opens a results tab, because browsers block pop-ups that do not come from a click.
+- Voice also toggles gestures and switches persona.
 
 **Hand tracking**
-- MediaPipe `HandLandmarker` on the webcam feed, two hands at a time, GPU delegate with CPU fallback.
+
+- MediaPipe `HandLandmarker` on the webcam, two hands, GPU with CPU fallback.
 - Pinch detection with hysteresis, so the pinch does not flicker at the threshold.
-- One pinched hand drags the orb; two pinched hands spread or close to zoom.
-- Landmark overlay on the camera preview so you can see what the model sees.
+- One pinched hand drags the orb. Two pinched hands spread or close to zoom.
+- Landmark overlay on the camera preview.
 
-**Input**
-- Orbit controls: drag to spin, scroll or pinch to zoom.
-- Keyboard: `G` gestures, `R` reset view, `+` / `-` zoom.
+## Controls
 
-## Tech stack
+| Input | Action |
+|---|---|
+| Drag | Spin the orb |
+| Scroll / pinch | Zoom |
+| `G` | Toggle hand gestures |
+| `R` | Reset the view |
+| `+` / `-` | Zoom in / out |
+| `M` | Start / stop the microphone |
 
-| Layer | Choice |
-| --- | --- |
-| Framework | Next.js 16 (App Router) + React 19 |
-| Language | TypeScript |
-| 3D | Three.js (scene, post-processing, OrbitControls) |
-| Hand tracking | `@mediapipe/tasks-vision` (HandLandmarker, WASM + GPU) |
-| Voice in | Web Speech API — `SpeechRecognition` / `webkitSpeechRecognition` |
-| Voice out | Web Speech API — `speechSynthesis` |
-| Styling | Plain CSS (`app/globals.css`) |
+Gesture: pinch thumb and index with one hand and move it to spin. Pinch with both hands, then spread or close to zoom.
 
-No backend. No database. No third-party AI API keys. Everything runs in the browser, and the model files load from public CDNs at runtime.
+Voice examples: "Ultron, how are you?" · "What is the weather in Delhi?" · "Enable gestures" · "Switch to Jarvis" · "Stop listening".
 
-## Getting started
+## Quick start
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Allow camera and microphone access when the browser asks.
-
-Production build:
+Open [http://localhost:3000](http://localhost:3000) and allow camera and microphone access.
 
 ```bash
-npm run build
-npm start
+npm run build      # production build
+npm start          # serve the build
 ```
-
-## Controls
-
-### Mouse / touch
-
-| Input | Action |
-| --- | --- |
-| Drag | Spin the orb |
-| Scroll / pinch | Zoom in and out |
-
-### Hand gestures (webcam)
-
-Click the gesture button (or press `G`) and allow camera access, then:
-
-| Gesture | Action |
-| --- | --- |
-| Pinch (thumb + index) with one hand and move it | Spin the orb |
-| Pinch with both hands, then spread apart or bring together | Zoom in and out |
-
-### Keyboard
-
-| Key | Action |
-| --- | --- |
-| `G` | Toggle hand gestures |
-| `R` | Reset the view |
-| `+` / `-` | Zoom in and out |
-| `M` | Start / stop the microphone |
-
-### Voice examples
-
-- "Ultron, how are you?"
-- "What is the weather in Delhi?" → it repeats the query, you say "yes", it opens the search.
-- "Enable gestures" / "Disable gestures"
-- "Switch to Jarvis" / "Change to Ultron"
-- "Close" / "Stop listening"
 
 ## How it works
 
 ```text
-webcam ──▶ MediaPipe HandLandmarker ──▶ pinch + hand mode ──▶ camera rotate / zoom
-microphone ──▶ SpeechRecognition ──▶ command parser ──▶ reply (speechSynthesis)
-                                                     └──▶ search confirm ──▶ Google tab
-user input (mouse / keys) ───────────────────────────▶ orbit controls
+webcam     ──► MediaPipe HandLandmarker ──► pinch + mode ──► rotate / zoom
+microphone ──► SpeechRecognition ──► command parser ──► reply (speechSynthesis)
+                                                  └──► search confirm ──► Google tab
+mouse / keys ────────────────────────────────────────► orbit controls
 ```
 
 | File | Job |
-| --- | --- |
-| `lib/orbScene.ts` | Builds the Three.js scene, materials, animation loop and post-processing stack. Exposes `rotateBy`, `zoomBy`, `resetView`, `setColorScheme`, `dispose`. |
-| `lib/handTracker.ts` | Owns the camera stream and the MediaPipe landmarker. Converts pinches into `onRotate` / `onZoom` callbacks and reports hand count plus mode. |
-| `components/JarvisOrb.tsx` | HUD, voice loop, command table, persona switching, gesture toggle, and the glue between the scene, the tracker and the user. |
-| `app/page.tsx` | Loads the orb client-side only (the scene needs `window`). |
-| `app/globals.css` | HUD layout, overlays and HUD animation styles. |
+|---|---|
+| `lib/orbScene.ts` | Scene, materials, animation loop and post-processing. Exposes `rotateBy`, `zoomBy`, `resetView`, `setColorScheme`, `dispose`. |
+| `lib/handTracker.ts` | Camera stream and the landmarker. Turns pinches into `onRotate` / `onZoom` and reports hand count and mode. |
+| `components/JarvisOrb.tsx` | HUD, voice loop, command table, persona switch, gesture toggle, glue. |
+| `app/page.tsx` | Loads the orb on the client only. |
+| `app/globals.css` | HUD layout, overlays and animations. |
 
 ## Browser notes
 
-- Speech recognition works best in Chrome and Edge. Firefox has limited support.
+- Speech recognition works best in Chrome and Edge. Firefox support is limited.
 - Camera and microphone need HTTPS or `localhost`.
-- The hand model and WASM files come from a CDN, so the first gesture start needs a network connection.
+- The hand model and WASM files come from a CDN, so the first gesture start needs a network.
 
 ## Project structure
 
@@ -141,7 +125,7 @@ user input (mouse / keys) ──────────────────
 app/                 Next.js routes, layout, global CSS
 components/          JarvisOrb — HUD and app shell
 lib/                 orbScene (Three.js), handTracker (MediaPipe)
-docs/                screenshots
+docs/                banner and screenshot
 ```
 
 ## Roadmap
