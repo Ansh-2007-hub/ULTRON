@@ -2,7 +2,8 @@ name: daily activity
 
 on:
   schedule:
-    - cron: "27 4 * * *"
+    # UTC. The afternoon retry exits without a commit if today's report exists.
+    - cron: "27 4,10 * * *"
   workflow_dispatch:
 
 permissions:
@@ -14,30 +15,83 @@ concurrency:
 
 jobs:
   log:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
-      - name: Write today's entry
+      - name: Check for an existing report (India time)
+        id: report
         run: |
           set -euo pipefail
-          today="$(date -u +%F)"
-          mkdir -p activity
-          touch activity/log.md
-          if ! grep -q "^## $today$" activity/log.md; then
-            printf '## %s\n\n- checked build and docs\n\n' "$today" >> activity/log.md
+          today="$(TZ=Asia/Kolkata date +%F)"
+          test ! -L activity && test ! -L activity/log.md || exit 1
+          if [[ -f activity/log.md ]] && grep -Fxq "## $today" activity/log.md; then
+            echo "Already recorded for $today"
+            exit 0
           fi
-          echo "today=$today" >> "$GITHUB_ENV"
+          echo "today=$today" >> "$GITHUB_OUTPUT"
 
-      - name: Commit and push
+      - name: Check documentation and package files, then capture repository stats
+        if: steps.report.outputs.today
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TODAY: ${{ steps.report.outputs.today }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+
+          def output(*args):
+              return subprocess.check_output(args, text=True)
+
+          readme = Path('README.md').read_text(encoding='utf-8')
+          if not readme.strip():
+              raise SystemExit('Empty README')
+          links = re.findall(r'\]\(([^)\s]+)\)', readme)
+          links += re.findall(r'''(?:src|href)=["']([^"']+)["']''', readme, re.I)
+          local = set()
+          for link in links:
+              url = urlsplit(link)
+              if not url.scheme and not url.netloc and url.path:
+                  local.add(Path(unquote(url.path).lstrip('/')))
+          for path in local:
+              if not path.resolve().is_relative_to(Path.cwd()) or not path.exists():
+                  raise SystemExit(f'Missing or invalid README target: {path}')
+
+          files = output('git', 'ls-files', '-z', 'package.json', 'package-lock.json',
+                         '*/package.json', '*/package-lock.json').split('\0')
+          packages = [Path(f) for f in files if f]
+          for path in packages:
+              if path.is_symlink() or not isinstance(json.loads(path.read_text(encoding='utf-8-sig')), dict):
+                  raise SystemExit(f'Invalid npm file: {path}')
+
+          repo = json.loads(output('gh', 'api', 'repos/' + os.environ['GITHUB_REPOSITORY']))
+          log = Path('activity/log.md')
+          log.parent.mkdir(exist_ok=True)
+          with log.open('a', encoding='utf-8') as report:
+              report.write(f"## {os.environ['TODAY']}\n\n")
+              report.write(f"- Automated README check passed. Local links verified: {len(local)}")
+              if packages:
+                  report.write(f". npm files parsed: {len(packages)}")
+              report.write(".\n")
+              report.write(f"- GitHub: {repo['stargazers_count']} stars, {repo['forks_count']} forks, "
+                           f"{repo['open_issues_count']} open issues and pull requests combined.\n\n")
+          PY
+
+      - name: Publish the daily report
+        if: steps.report.outputs.today
+        env:
+          TODAY: ${{ steps.report.outputs.today }}
         run: |
           set -euo pipefail
           git config user.name "Ansh-2007-hub"
           git config user.email "232184892+Ansh-2007-hub@users.noreply.github.com"
-          git add activity/log.md
-          if git diff --cached --quiet; then
-            echo "nothing to commit"
-          else
-            git commit -m "log: $today"
-            git push
-          fi
+          git add -- activity/log.md
+          git diff --cached -- activity/log.md
+          git commit -m "chore: record automated repository checks for $TODAY"
+          git push origin HEAD:main
